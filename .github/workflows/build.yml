@@ -1,0 +1,32 @@
+name: Build ALAD Cinema
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract source
+        run: unzip ALAD-Cinema-modified-source.zip
+
+      - name: Build APK
+        working-directory: ALAD-Mobile-1.2.0
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ALAD-Cinema-APK
+          path: ALAD-Mobile-1.2.0/app/build/outputs/apk/debug/*.apk
